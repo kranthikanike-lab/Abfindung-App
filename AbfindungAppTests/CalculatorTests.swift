@@ -399,6 +399,7 @@ final class CalculatorTests: XCTestCase {
         // Basic-only release: no Pro tabs/purchase, no test switch, teasers as decided.
         XCTAssertFalse(Entitlements.proAvailable)
         XCTAssertFalse(Entitlements.testMode)
+        XCTAssertTrue(Entitlements.proPreview)
         XCTAssertEqual(Entitlements.freeScenarioLimit, 1)
         XCTAssertTrue(Entitlements.freeFeatures.contains(.negotiation))
         XCTAssertFalse(AppModel(inputs: Inputs()).isPro)

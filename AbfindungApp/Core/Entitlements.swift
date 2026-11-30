@@ -96,6 +96,9 @@ enum Entitlements {
     /// false = Basic-only release: all Pro tabs, locks and purchase screens are hidden.
     /// Set to true for the Pro release (together with the StoreKit purchase).
     static let proAvailable = false
+    /// true = the Pro tabs are visible but locked and only explain the feature (no purchase button).
+    static let proPreview = true
+    static var showProTabs: Bool { proAvailable || proPreview }
 
     /// While true, Pro can be switched on and off from the app menu for testing.
     /// To be replaced by the App Store in-app purchase before release.

@@ -409,5 +409,7 @@ enum L10n {
         "OK": "OK",
         "Im Basic-Umfang ist ein Szenario enthalten. Löschen Sie das gespeicherte Szenario, um ein neues zu speichern.": "The Basic version includes one scenario. Delete the saved scenario to save a new one.",
         "Orientierungsrechnung, keine Steuer- oder Rechtsberatung. Grundlage: Regierungsentwurf 2027 (BT-Drucksache 21/8235), Werte können sich ändern. Annahmen unter „Rechengrößen & Recht 2027“.": "Indicative calculation, not tax or legal advice. Based on the 2027 government draft (BT-Drucksache 21/8235); values may change. Assumptions under “Rechengrößen & Recht 2027”.",
+        "Pro-Funktion – Vorschau": "Pro feature – preview",
+        "Beispiel": "Example",
     ]
 }

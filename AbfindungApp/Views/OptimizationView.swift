@@ -13,7 +13,7 @@ struct OptimizationView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { AppToolbar(tab: .optimization) }
         .themedBars()
-        .safeAreaInset(edge: .bottom) { StickyKPIBar() }
+        .safeAreaInset(edge: .bottom) { if model.isPro { StickyKPIBar() } }
         .sheet(isPresented: $showDrv) { DrvDeficitSheet() }
     }
 

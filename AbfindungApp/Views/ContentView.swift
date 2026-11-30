@@ -11,20 +11,20 @@ struct ContentView: View {
             NavigationStack { InputsView() }
                 .tabItem { Label(tr("Eingaben"), systemImage: "slider.horizontal.3") }
                 .tag(AppTab.inputs)
-            if Entitlements.proAvailable {
+            if Entitlements.showProTabs {
                 NavigationStack { OptimizationView() }
-                    .tabItem { Label(tr("Steuer"), systemImage: "percent") }
+                    .tabItem { Label(tr("Steuer"), systemImage: m.isPro ? "percent" : "lock") }
                     .tag(AppTab.optimization)
             }
             NavigationStack { ResultsView() }
                 .tabItem { Label(tr("Ergebnis"), systemImage: "chart.pie") }
                 .tag(AppTab.results)
-            if Entitlements.proAvailable {
+            if Entitlements.showProTabs {
                 NavigationStack { RunwayView() }
-                    .tabItem { Label(tr("Reichweite"), systemImage: "hourglass") }
+                    .tabItem { Label(tr("Reichweite"), systemImage: m.isPro ? "hourglass" : "lock") }
                     .tag(AppTab.runway)
                 NavigationStack { CrossoverView() }
-                    .tabItem { Label("Switch", systemImage: "arrow.left.arrow.right") }
+                    .tabItem { Label("Switch", systemImage: m.isPro ? "arrow.left.arrow.right" : "lock") }
                     .tag(AppTab.crossover)
             }
         }

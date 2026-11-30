@@ -484,13 +484,18 @@ struct ProLockedCard: View {
                     }
                 }
             }
-            Button {
-                AppSheets.shared.showUnlock = true
-            } label: {
-                Label(tr("Pro freischalten"), systemImage: "lock.open")
-                    .frame(maxWidth: .infinity)
+            if Entitlements.proAvailable {
+                Button {
+                    AppSheets.shared.showUnlock = true
+                } label: {
+                    Label(tr("Pro freischalten"), systemImage: "lock.open")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+            } else {
+                Label(tr("Pro-Funktion – Vorschau"), systemImage: "eye")
+                    .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
             }
-            .buttonStyle(.borderedProminent)
         }
     }
 }
@@ -502,7 +507,7 @@ struct ProLockedView: View {
         ScrollView {
             VStack(spacing: 14) {
                 ProLockedCard(feature: feature)
-                Card(title: tr("Beispielrechnung")) {
+                Card(title: tr("Beispiel")) {
                     Text(feature.example).font(.footnote).foregroundStyle(.secondary)
                 }
             }
