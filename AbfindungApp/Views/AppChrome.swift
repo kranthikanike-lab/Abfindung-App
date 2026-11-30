@@ -38,6 +38,9 @@ struct AppToolbar: ToolbarContent {
                     Text("English").tag("en")
                 }
                 Divider()
+                Button { AppSheets.shared.showScenarios = true } label: {
+                    Label(tr("Szenarien & Verhandlung"), systemImage: "rectangle.stack")
+                }
                 Button { AppSheets.shared.showLegal = true } label: { Label(tr("Rechengrößen & Recht 2027"), systemImage: "info.circle") }
                 if model.isPro {
                     ShareLink(item: ReportFile(results: model.results, inputs: model.inputs),
@@ -63,6 +66,7 @@ final class AppSheets {
     static let shared = AppSheets()
     var showLegal = false
     var showUnlock = false
+    var showScenarios = false
 }
 
 struct StickyKPIBar: View {

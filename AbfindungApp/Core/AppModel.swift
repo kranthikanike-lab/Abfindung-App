@@ -25,6 +25,10 @@ final class AppModel {
         }
     }
 
+    var scenarios: [SavedScenario] = ScenarioStore.load() {
+        didSet { ScenarioStore.save(scenarios) }
+    }
+
     private(set) var results: Results
     var selectedTab: AppTab = .inputs
 
@@ -70,6 +74,25 @@ final class AppModel {
         AppSheets.shared.showUnlock = true
         return false
     }
+
+    // MARK: Scenarios & Pro features
+
+    func canUse(_ f: Feature) -> Bool { isPro || Entitlements.freeFeatures.contains(f) }
+
+    /// Saves the current inputs; returns false (and opens the unlock sheet) if the Basic limit is reached.
+    @discardableResult
+    func saveScenario(name: String) -> Bool {
+        if !isPro && scenarios.count >= Entitlements.freeScenarioLimit && !Entitlements.freeFeatures.contains(.scenarios) {
+            AppSheets.shared.showUnlock = true
+            return false
+        }
+        let clean = name.trimmingCharacters(in: .whitespaces)
+        scenarios.append(SavedScenario(name: clean.isEmpty ? tr("Szenario \(scenarios.count + 1)") : clean, inputs: inputs))
+        return true
+    }
+
+    func loadScenario(_ s: SavedScenario) { inputs = s.inputs; selectedTab = .inputs }
+    func deleteScenarios(at offsets: IndexSet) { scenarios.remove(atOffsets: offsets) }
 
     // MARK: Actions
 

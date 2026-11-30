@@ -434,4 +434,38 @@ final class CalculatorTests: XCTestCase {
         XCTAssertEqual(a.erstattung, m.erstattung, accuracy: 0.5)
         XCTAssertNotEqual(a.netVoll, s.netVoll)   // a stale 84.000 € would give a different withholding
     }
+
+    // MARK: Scenarios & negotiation
+
+    func testNegotiationRowsAreMonotonicAndTaxed() {
+        let rows = Negotiation.rows(Inputs(), pro: true)
+        XCTAssertEqual(rows.count, Negotiation.steps.count)
+        var last = 0.0
+        for r in rows {
+            XCTAssertGreaterThan(r.extraNet, last)
+            XCTAssertLessThan(r.extraNet, r.extraGross)
+            XCTAssertGreaterThan(r.share, 0)
+            last = r.extraNet
+        }
+        let month = Negotiation.extraMonth(Inputs(), pro: true)
+        XCTAssertGreaterThan(month.net, 0)
+        XCTAssertLessThan(month.net, month.gross)
+    }
+
+    func testScenarioRoundTripAndBasicLimit() throws {
+        var i = Inputs(); i.bruttoAbfindung = 321_000; i.alter = 52
+        let data = try JSONEncoder().encode([SavedScenario(name: "A", inputs: i)])
+        let back = try JSONDecoder().decode([SavedScenario].self, from: data)
+        XCTAssertEqual(back.first?.inputs, i)
+
+        let basic = AppModel(inputs: Inputs(), isPro: false)
+        basic.scenarios = []
+        XCTAssertFalse(basic.saveScenario(name: "x"))   // Basic: no free slots by default
+        XCTAssertTrue(basic.scenarios.isEmpty)
+        let pro = AppModel(inputs: Inputs(), isPro: true)
+        pro.scenarios = []
+        XCTAssertTrue(pro.saveScenario(name: "B"))
+        XCTAssertEqual(pro.scenarios.count, 1)
+        pro.scenarios = []
+    }
 }

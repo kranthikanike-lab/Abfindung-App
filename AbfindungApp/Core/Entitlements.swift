@@ -2,7 +2,7 @@ import Foundation
 
 /// Features of the paid "Pro" tier. Everything else is Basic.
 enum Feature: String, CaseIterable, Identifiable {
-    case taxOptimization, runway, jobSwitch, report
+    case taxOptimization, runway, jobSwitch, report, scenarios, negotiation
 
     var id: String { rawValue }
 
@@ -12,6 +12,8 @@ enum Feature: String, CaseIterable, Identifiable {
         case .runway: return tr("Cash-Burn & Reichweite")
         case .jobSwitch: return tr("Gehalts-Switch / Break-Even")
         case .report: return tr("PDF-Report")
+        case .scenarios: return tr("Szenarien vergleichen")
+        case .negotiation: return tr("Verhandlungs-Helfer")
         }
     }
 
@@ -21,6 +23,8 @@ enum Feature: String, CaseIterable, Identifiable {
         case .runway: return "hourglass"
         case .jobSwitch: return "arrow.left.arrow.right"
         case .report: return "doc.richtext"
+        case .scenarios: return "rectangle.stack"
+        case .negotiation: return "scalemass"
         }
     }
 
@@ -34,6 +38,10 @@ enum Feature: String, CaseIterable, Identifiable {
             return tr("Nehmen Sie einen neuen Job mit weniger Gehalt an? Sehen Sie, ab wann sich die Abfindung „aufgebraucht“ hat – Standard gegen Sprinter.")
         case .report:
             return tr("Exportieren Sie Ihre Berechnung als PDF zum Speichern oder Teilen.")
+        case .scenarios:
+            return tr("Speichern Sie Ihre Berechnung unter einem Namen und vergleichen Sie bis zu drei Angebote nebeneinander.")
+        case .negotiation:
+            return tr("Was bringt Ihnen ein höheres Angebot netto wirklich? Sehen Sie den Netto-Wert jeder zusätzlichen Abfindung.")
         }
     }
 
@@ -56,6 +64,14 @@ enum Feature: String, CaseIterable, Identifiable {
                     tr("Puffer bei Job-Start und Gehaltswachstum")]
         case .report:
             return [tr("Alle Ergebnisse auf einer PDF-Seite")]
+        case .scenarios:
+            return [tr("Beliebig viele Szenarien speichern"),
+                    tr("Bis zu drei Szenarien im direkten Vergleich"),
+                    tr("Bestes Szenario je Kennzahl hervorgehoben")]
+        case .negotiation:
+            return [tr("Netto-Zuwachs für +10.000 € bis +100.000 € Abfindung"),
+                    tr("Anteil, der nach Steuern bei Ihnen ankommt"),
+                    tr("Netto-Wert eines zusätzlichen Monatsgehalts")]
         }
     }
 
@@ -66,11 +82,18 @@ enum Feature: String, CaseIterable, Identifiable {
         case .runway: return tr("Beispiel: Reichweite Standard 48 Monate, Sprinter 52 Monate – inklusive Hinweis, falls bis zur Erstattung im Oktober 2028 eine Lücke entsteht.")
         case .jobSwitch: return tr("Beispiel: Bei 1.500 € weniger Netto im Monat ist der Vorsprung aus der Abfindung nach rund 9 Jahren aufgebraucht.")
         case .report: return tr("Beispiel: Eine Seite mit Abfindung, Abzügen, Netto, Erstattung und Kontostand.")
+        case .scenarios: return tr("Beispiel: Angebot A (150.000 €, 5 Monate) gegen Angebot B (120.000 €, 3 Monate) – das bessere Netto steht grün markiert oben.")
+        case .negotiation: return tr("Beispiel: Von zusätzlichen 10.000 € brutto kommen je nach Ihrem Steuersatz nur etwa 5.000 bis 6.000 € netto an.")
         }
     }
 }
 
 enum Entitlements {
+    /// Features that Basic users may also use (free teasers). Empty = everything listed here is Pro only.
+    static let freeFeatures: Set<Feature> = []
+    /// How many scenarios a Basic user may save (0 = none).
+    static let freeScenarioLimit = 0
+
     /// While true, Pro can be switched on and off from the app menu for testing.
     /// To be replaced by the App Store in-app purchase before release.
     static let testMode = true
