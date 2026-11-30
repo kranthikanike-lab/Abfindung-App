@@ -90,11 +90,14 @@ enum Feature: String, CaseIterable, Identifiable {
 
 enum Entitlements {
     /// Features that Basic users may also use (free teasers). Empty = everything listed here is Pro only.
-    static let freeFeatures: Set<Feature> = []
+    static let freeFeatures: Set<Feature> = [.negotiation]
     /// How many scenarios a Basic user may save (0 = none).
-    static let freeScenarioLimit = 0
+    static let freeScenarioLimit = 1
+    /// false = Basic-only release: all Pro tabs, locks and purchase screens are hidden.
+    /// Set to true for the Pro release (together with the StoreKit purchase).
+    static let proAvailable = false
 
     /// While true, Pro can be switched on and off from the app menu for testing.
     /// To be replaced by the App Store in-app purchase before release.
-    static let testMode = true
+    static let testMode = false
 }

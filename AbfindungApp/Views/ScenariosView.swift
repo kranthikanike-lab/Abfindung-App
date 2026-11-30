@@ -42,6 +42,7 @@ private struct ScenarioList: View {
     @Environment(AppModel.self) private var model
     @State private var selected: Set<UUID> = []
     @State private var askName = false
+    @State private var limitReached = false
     @State private var name = ""
 
     private var chosen: [SavedScenario] { model.scenarios.filter { selected.contains($0.id) } }
@@ -51,7 +52,10 @@ private struct ScenarioList: View {
             VStack(spacing: 10) {
                 Card(title: tr("Gespeicherte Szenarien"),
                      subtitle: tr("Speichern Sie die aktuellen Eingaben unter einem Namen, zum Beispiel „Angebot A“. Wählen Sie bis zu drei Szenarien aus, um sie zu vergleichen. Ein Tipp auf den Namen lädt das Szenario in die Eingaben.")) {
-                    Button { name = ""; askName = true } label: {
+                    Button {
+                        name = ""
+                        if model.isPro || model.scenarios.count < Entitlements.freeScenarioLimit { askName = true } else { limitReached = true }
+                    } label: {
                         Label(tr("Aktuelle Eingaben speichern"), systemImage: "plus.circle.fill")
                             .frame(maxWidth: .infinity)
                     }
@@ -90,6 +94,12 @@ private struct ScenarioList: View {
             TextField(tr("z. B. Angebot A"), text: $name)
             Button(tr("Speichern")) { model.saveScenario(name: name) }
             Button(tr("Abbrechen"), role: .cancel) {}
+        }
+        .alert(tr("Speicherplatz belegt"), isPresented: $limitReached) {
+            if Entitlements.proAvailable { Button(tr("Pro freischalten")) { AppSheets.shared.showUnlock = true } }
+            Button(tr("OK"), role: .cancel) {}
+        } message: {
+            Text(tr("Im Basic-Umfang ist ein Szenario enthalten. Löschen Sie das gespeicherte Szenario, um ein neues zu speichern."))
         }
     }
 

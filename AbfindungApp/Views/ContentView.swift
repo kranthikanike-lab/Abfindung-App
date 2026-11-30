@@ -11,18 +11,22 @@ struct ContentView: View {
             NavigationStack { InputsView() }
                 .tabItem { Label(tr("Eingaben"), systemImage: "slider.horizontal.3") }
                 .tag(AppTab.inputs)
-            NavigationStack { OptimizationView() }
-                .tabItem { Label(tr("Steuer"), systemImage: "percent") }
-                .tag(AppTab.optimization)
+            if Entitlements.proAvailable {
+                NavigationStack { OptimizationView() }
+                    .tabItem { Label(tr("Steuer"), systemImage: "percent") }
+                    .tag(AppTab.optimization)
+            }
             NavigationStack { ResultsView() }
                 .tabItem { Label(tr("Ergebnis"), systemImage: "chart.pie") }
                 .tag(AppTab.results)
-            NavigationStack { RunwayView() }
-                .tabItem { Label(tr("Reichweite"), systemImage: "hourglass") }
-                .tag(AppTab.runway)
-            NavigationStack { CrossoverView() }
-                .tabItem { Label("Switch", systemImage: "arrow.left.arrow.right") }
-                .tag(AppTab.crossover)
+            if Entitlements.proAvailable {
+                NavigationStack { RunwayView() }
+                    .tabItem { Label(tr("Reichweite"), systemImage: "hourglass") }
+                    .tag(AppTab.runway)
+                NavigationStack { CrossoverView() }
+                    .tabItem { Label("Switch", systemImage: "arrow.left.arrow.right") }
+                    .tag(AppTab.crossover)
+            }
         }
         .fontDesign(.rounded)
         .tint(Theme.accent)

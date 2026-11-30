@@ -17,10 +17,14 @@ struct AppToolbar: ToolbarContent {
     var body: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Menu {
+                if Entitlements.proAvailable {
                 Section(tr("Schnell-Szenarien")) {
                     Button(tr("\(model.isPro ? "" : "🔒 ")🚀 Sprinter + Rürup Sweet-Spot")) { model.apply(.sprinterSweet) }
                     Button(tr("\(model.isPro ? "" : "🔒 ")🧭 Cash-Burn & Reichweite")) { model.apply(.runwayCheck) }
                     Button(tr("\(model.isPro ? "" : "🔒 ")📉 Gehalts-Switch (Break-Even)")) { model.apply(.gehaltsSwitch) }
+                    Button("↺ Reset", role: .destructive) { model.apply(.reset) }
+                }
+                } else {
                     Button("↺ Reset", role: .destructive) { model.apply(.reset) }
                 }
             } label: { Image(systemName: "bolt.circle") }
@@ -42,6 +46,7 @@ struct AppToolbar: ToolbarContent {
                     Label(tr("Szenarien & Verhandlung"), systemImage: "rectangle.stack")
                 }
                 Button { AppSheets.shared.showLegal = true } label: { Label(tr("Rechengrößen & Recht 2027"), systemImage: "info.circle") }
+                if Entitlements.proAvailable {
                 if model.isPro {
                     ShareLink(item: ReportFile(results: model.results, inputs: model.inputs),
                               preview: SharePreview("Abfindungs-Report.pdf")) {
@@ -55,6 +60,7 @@ struct AppToolbar: ToolbarContent {
                 Divider()
                 Button { AppSheets.shared.showUnlock = true } label: {
                     Label(model.isPro ? tr("Pro aktiv") : tr("Pro freischalten"), systemImage: model.isPro ? "checkmark.seal" : "lock.open")
+                }
                 }
             } label: { Image(systemName: "ellipsis.circle") }
         }

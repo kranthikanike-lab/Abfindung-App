@@ -384,15 +384,24 @@ final class CalculatorTests: XCTestCase {
         AppSheets.shared.showUnlock = false
         model.setOptEnabled(true)
         XCTAssertFalse(model.inputs.optEnabled)
-        XCTAssertTrue(AppSheets.shared.showUnlock)
+        XCTAssertEqual(AppSheets.shared.showUnlock, Entitlements.proAvailable)
         AppSheets.shared.showUnlock = false
         model.apply(.runwayCheck)
         XCTAssertFalse(model.inputs.runwayEnabled)
         XCTAssertFalse(model.inputs.isTurbo)
-        XCTAssertTrue(AppSheets.shared.showUnlock)
+        XCTAssertEqual(AppSheets.shared.showUnlock, Entitlements.proAvailable)
         AppSheets.shared.showUnlock = false
         model.applyRuerupSweetSpot()
         XCTAssertEqual(model.inputs.ruerup, 0)
+    }
+
+    func testBasicReleaseHasNoPurchaseEntry() {
+        // Basic-only release: no Pro tabs/purchase, no test switch, teasers as decided.
+        XCTAssertFalse(Entitlements.proAvailable)
+        XCTAssertFalse(Entitlements.testMode)
+        XCTAssertEqual(Entitlements.freeScenarioLimit, 1)
+        XCTAssertTrue(Entitlements.freeFeatures.contains(.negotiation))
+        XCTAssertFalse(AppModel(inputs: Inputs()).isPro)
     }
 
     func testReset() {
@@ -460,8 +469,10 @@ final class CalculatorTests: XCTestCase {
 
         let basic = AppModel(inputs: Inputs(), isPro: false)
         basic.scenarios = []
-        XCTAssertFalse(basic.saveScenario(name: "x"))   // Basic: no free slots by default
-        XCTAssertTrue(basic.scenarios.isEmpty)
+        XCTAssertTrue(basic.saveScenario(name: "x"))    // Basic: one free slot
+        XCTAssertFalse(basic.saveScenario(name: "y"))   // second one needs Pro
+        XCTAssertEqual(basic.scenarios.count, 1)
+        basic.scenarios = []
         let pro = AppModel(inputs: Inputs(), isPro: true)
         pro.scenarios = []
         XCTAssertTrue(pro.saveScenario(name: "B"))

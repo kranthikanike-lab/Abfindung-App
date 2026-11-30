@@ -405,5 +405,9 @@ enum L10n {
         "Was bringt mehr Abfindung netto?": "What does a higher Abfindung bring net?",
         "Ein zusätzliches Monatsgehalt (%@ brutto)": "One extra monthly salary (%@ gross)",
         "netto bei Ihnen: %@": "net for you: %@",
+        "Speicherplatz belegt": "Slot used",
+        "OK": "OK",
+        "Im Basic-Umfang ist ein Szenario enthalten. Löschen Sie das gespeicherte Szenario, um ein neues zu speichern.": "The Basic version includes one scenario. Delete the saved scenario to save a new one.",
+        "Orientierungsrechnung, keine Steuer- oder Rechtsberatung. Grundlage: Regierungsentwurf 2027 (BT-Drucksache 21/8235), Werte können sich ändern. Annahmen unter „Rechengrößen & Recht 2027“.": "Indicative calculation, not tax or legal advice. Based on the 2027 government draft (BT-Drucksache 21/8235); values may change. Assumptions under “Rechengrößen & Recht 2027”.",
     ]
 }

@@ -85,6 +85,10 @@ struct ResultsView: View {
                     TableRow(label: tr("= Konto-Stand Ende 2028 (Freie Liquidität)"), value: Fmt.eur(r.liq28),
                              note: tr("Ohne gebundenes bAV/DRV/Rürup/PV-Vermögen"), bold: true)
                 }
+
+                Text(tr("Orientierungsrechnung, keine Steuer- oder Rechtsberatung. Grundlage: Regierungsentwurf 2027 (BT-Drucksache 21/8235), Werte können sich ändern. Annahmen unter „Rechengrößen & Recht 2027“."))
+                    .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
             }
             .padding(.horizontal, Theme.pageMargin)
             .padding(.vertical, 12)

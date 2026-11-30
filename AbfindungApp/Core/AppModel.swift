@@ -34,7 +34,7 @@ final class AppModel {
 
     init(inputs: Inputs? = nil, isPro: Bool? = nil) {
         let initial = inputs ?? Self.load() ?? Inputs()
-        let pro = isPro ?? UserDefaults.standard.bool(forKey: Self.proKey)
+        let pro = isPro ?? (Entitlements.proAvailable && UserDefaults.standard.bool(forKey: Self.proKey))
         self.inputs = initial
         self.isPro = pro
         self.results = Calculator.compute(initial, pro: pro)
@@ -71,6 +71,7 @@ final class AppModel {
     @discardableResult
     func requirePro() -> Bool {
         if isPro { return true }
+        guard Entitlements.proAvailable else { return false }
         AppSheets.shared.showUnlock = true
         return false
     }
@@ -83,7 +84,6 @@ final class AppModel {
     @discardableResult
     func saveScenario(name: String) -> Bool {
         if !isPro && scenarios.count >= Entitlements.freeScenarioLimit && !Entitlements.freeFeatures.contains(.scenarios) {
-            AppSheets.shared.showUnlock = true
             return false
         }
         let clean = name.trimmingCharacters(in: .whitespaces)
