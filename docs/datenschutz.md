@@ -1,13 +1,10 @@
 # Datenschutzerklärung – Abfindungs-Optimizer 2027
 
-Stand: [Datum]
+Stand: 01.12.2026
 
 ## 1. Verantwortlicher
-[Ihr Name / Firma]
-[Straße und Hausnummer]
-[PLZ Ort]
-[Land]
-E-Mail: [Ihre E-Mail-Adresse]
+Kranthi Kanike  
+E-Mail: coolguyinmunich@gmail.com
 
 ## 2. Kurzfassung
 Die App „Abfindungs-Optimizer 2027“ erhebt, speichert und übermittelt keine personenbezogenen Daten an uns oder an Dritte. Alle Eingaben und Berechnungen bleiben auf Ihrem Gerät.
@@ -43,9 +40,9 @@ Wir passen diese Erklärung an, wenn sich die App ändert, zum Beispiel wenn ein
 
 # Privacy Policy – Severance Optimizer 2027 (English)
 
-Last updated: [date]
+Last updated: 1 December 2026
 
-**Controller:** [your name / company], [address], [email]
+**Controller:** Kranthi Kanike, email: coolguyinmunich@gmail.com
 
 **Summary:** The app does not collect, store on our servers or share any personal data. All inputs and calculations stay on your device.
 
