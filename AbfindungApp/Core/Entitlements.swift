@@ -102,5 +102,5 @@ enum Entitlements {
 
     /// While true, Pro can be switched on and off from the app menu for testing.
     /// To be replaced by the App Store in-app purchase before release.
-    static let testMode = false
+    static let testMode = true
 }
