@@ -125,7 +125,7 @@ struct InputsView: View {
             }
             if model.inputs.kvTyp != .pflicht {
                 AmountSlider(title: tr("KV/PV-Beitrag Basisabsicherung (€/Mo)"), value: m.inputs.kvBeitragMonat,
-                             range: 50...1_500, step: 10, suffix: "€/Mo", info: Info.kvBeitrag,
+                             range: 50...1_500, step: 10, info: Info.kvBeitrag, suffix: "€/Mo",
                              hint: model.inputs.kvTyp == .pkv
                                  ? tr("Für PKV der Beitrag zur Basisabsicherung laut Beitragsbescheinigung. Er gilt auch als Monatskosten in der Ruhenszeit.")
                                  : tr("Eigener Beitrag zur Kranken- und Pflegeversicherung als freiwilliges Mitglied."))
