@@ -480,4 +480,57 @@ final class CalculatorTests: XCTestCase {
         XCTAssertEqual(pro.scenarios.count, 1)
         pro.scenarios = []
     }
+
+    // MARK: KV type and prepayment
+
+    func testLegacySavedInputsStillDecode() throws {
+        let json = #"{"preExitGkvPflicht": false, "bruttoAbfindung": 200000}"#.data(using: .utf8)!
+        let i = try JSONDecoder().decode(Inputs.self, from: json)
+        XCTAssertEqual(i.kvTyp, .freiwillig)
+        XCTAssertEqual(i.bruttoAbfindung, 200_000)
+        XCTAssertEqual(i.alter, Inputs().alter)   // missing keys fall back to defaults
+        let back = try JSONDecoder().decode(Inputs.self, from: JSONEncoder().encode(i))
+        XCTAssertEqual(back, i)
+    }
+
+    func testKvPrepaymentLowersTaxForVoluntaryAndPkvOnly() {
+        var base = Inputs()
+        base.kvBeitragMonat = 300
+        let r0 = Calculator.compute(base, pro: false)
+        XCTAssertEqual(r0.kvVor, 0)
+
+        var pflicht = base; pflicht.kvVorauszahlungJahre = 2
+        XCTAssertEqual(Calculator.compute(pflicht, pro: false).kvVor, 0)      // compulsory: not possible
+        XCTAssertEqual(Calculator.compute(pflicht, pro: false).netFf, r0.netFf, accuracy: 0.5)
+
+        for typ in [KvTyp.freiwillig, KvTyp.pkv] {
+            var i = base; i.kvTyp = typ; i.kvVorauszahlungJahre = 2
+            var none = base; none.kvTyp = typ
+            let r = Calculator.compute(i, pro: false)          // available in Basic
+            let rn = Calculator.compute(none, pro: false)
+            XCTAssertEqual(r.kvVor, 2 * 12 * 300, accuracy: 0.01)
+            XCTAssertGreaterThan(r.erstattung, rn.erstattung)  // more refund
+            XCTAssertGreaterThan(r.kvSaving.savings, 0)
+            XCTAssertEqual(r.liq27, rn.liq27 - r.kvVor, accuracy: 0.5)
+        }
+    }
+
+    func testKvPrepaymentIsLimitedToTwoYears() {
+        var i = Inputs(); i.kvTyp = .freiwillig; i.kvVorauszahlungJahre = 9
+        XCTAssertEqual(Calculator.compute(i, pro: false).kvVor, 2 * 12 * i.kvBeitragMonat, accuracy: 0.01)
+    }
+
+    func testPkvUsesOwnPremiumAndNoFreeMonthInRuhenszeit() {
+        var i = Inputs(); i.isTurbo = true
+        i.kvBeitragMonat = 500
+        let pflicht = Calculator.compute(i, pro: false)
+        i.kvTyp = .freiwillig
+        let frei = Calculator.compute(i, pro: false)
+        i.kvTyp = .pkv
+        let pkv = Calculator.compute(i, pro: false)
+        // Default inputs: Sprinter with 5 Ruhenszeit months in 2027.
+        XCTAssertEqual(pflicht.gkvPenalty2027, 4 * pflicht.gkvHoechst, accuracy: 0.01)   // one free month
+        XCTAssertEqual(frei.gkvPenalty2027, 5 * frei.gkvHoechst, accuracy: 0.01)
+        XCTAssertEqual(pkv.gkvPenalty2027, 5 * 500, accuracy: 0.01)                       // own premium
+    }
 }

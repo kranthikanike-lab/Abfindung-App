@@ -60,6 +60,7 @@ private struct ReportView: View {
             row(r.erstattung >= 0 ? tr("Erstattung Finanzamt (Okt. 2028)") : tr("Nachzahlung Finanzamt (Okt. 2028)"), Fmt.signedEur(r.erstattung))
             row(tr("= Optimal-Netto Abfindung"), Fmt.eur(r.netFf), bold: true)
             Divider()
+            if r.kvVor > 0 { row(tr("KV/PV-Vorauszahlung"), "– " + Fmt.eur(r.kvVor)) }
             if r.ruerup > 0 { row(tr("Rürup-Einzahlung"), "– " + Fmt.eur(r.ruerup)) }
             if r.iabInvest > 0 { row(tr("PV-IAB Investition"), "– " + Fmt.eur(r.iabInvest)) }
             row(tr("Konto-Stand 31.12.2027"), Fmt.eur(r.liq27))

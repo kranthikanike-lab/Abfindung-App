@@ -25,6 +25,8 @@ struct SimCtx {
     var gkvMinMonat: Double
     var alg1Monat: Double
     var preExitGkvPflicht: Bool
+    /// Health insurance contributions prepaid in 2027 (deducted as Sonderausgaben in 2027).
+    var kvVor: Double = 0
 
     var tax: TaxCtx { TaxCtx(spl: spl, kinder: kinder, kist: kist) }
 }
@@ -71,6 +73,8 @@ struct Results {
     var drvSaving = OptSaving()
     var ruerupSaving = OptSaving()
     var iabSaving = OptSaving()
+    var kvVor = 0.0
+    var kvSaving = OptSaving()
 
     // Sprinter
     var isolatedNettoPraemie = 0.0
@@ -167,6 +171,10 @@ enum Calculator {
         let gkvHoechst = TaxMath.gkvHoechstsatzMonat(zb, kinder: kinder)
         let gkvMin = TaxMath.gkvMindestMonat(zb, kinder: kinder)
         let alg1Monat = TaxMath.autoAlg1(monthlyGross: alt, satz: i.alg1Satz)
+        let kvTyp = i.kvTyp
+        let kvBeitrag = max(0, i.kvBeitragMonat)
+        // Monthly cost (and deduction) in the Ruhenszeit without employer share: statutory maximum for GKV, own premium for PKV.
+        let kvRuhensMonat = kvTyp == .pkv ? kvBeitrag : gkvHoechst
 
         r.jahresBrutto = alt * 12
         r.gkvHoechst = gkvHoechst
@@ -219,35 +227,41 @@ enum Calculator {
         let ruhensIn2027 = isTurbo ? min(dynRuhens, max(0, 12 - salMonthsSpr)) : 0
         let freeGkvGrace = (isTurbo && i.preExitGkvPflicht && ruhensIn2027 > 0) ? 1 : 0
         let payableGkv2027 = max(0, ruhensIn2027 - freeGkvGrace)
-        let gkvPenalty2027 = Double(payableGkv2027) * gkvHoechst
+        let gkvPenalty2027 = Double(payableGkv2027) * kvRuhensMonat
         r.gkvPenalty2027 = gkvPenalty2027
 
         // Standard scenario (Frist absitzen)
         let sozNoTurbo = TaxMath.sozAbzug(bgNoTurbo, zb: zb, kinder: kinder)
         let barNoTurbo = max(0, abfNoTurbo - bav - drvTaxFree)
         let partnerZve = i.splitting ? TaxMath.employmentZve(pGehalt, zb: zb, kinder: kinder) : 0
+        // Prepaid health insurance contributions (voluntary GKV / PKV only): deduction in 2027, available in Basic.
+        let kvYears = kvTyp == .pflicht ? 0 : min(2, max(0, i.kvVorauszahlungJahre))
+        let kvBase = TaxMath.employmentZve(bg, zb: zb, kinder: kinder) - gkvPenalty2027 + partnerZve
+        let kvVor = min(Double(kvYears) * 12 * kvBeitrag, max(0, kvBase))
+        r.kvVor = kvVor
+
         let zveBasisNoTurbo = TaxMath.employmentZve(bgNoTurbo, zb: zb, kinder: kinder) + partnerZve
-        let taxNoTurbo = tc.annual(zveBasisNoTurbo - iab - ruerup, fuenftel: true, abf: barNoTurbo).total
+        let taxNoTurbo = tc.annual(zveBasisNoTurbo - iab - ruerup - kvVor, fuenftel: true, abf: barNoTurbo).total
         let wealthNoTurbo = (bgNoTurbo - sozNoTurbo) + max(0, abfNoTurbo - bav - drvRaw) - taxNoTurbo
 
         // Active scenario
         let sozRegular = TaxMath.sozAbzug(bg, zb: zb, kinder: kinder)
         let zveBasisActive = TaxMath.employmentZve(bg, zb: zb, kinder: kinder) - gkvPenalty2027 + partnerZve
-        let zveAfterAll = zveBasisActive - iab - ruerup
+        let zveAfterAll = zveBasisActive - iab - ruerup - kvVor
         let T3res = tc.annual(zveAfterAll, fuenftel: true, abf: barTaxable)
         let T3 = T3res.total
 
-        r.ruerupSweetSpot = jsRound(min(maxRuerup, max(0, zveBasisActive - iab)))
-        let remBeforeIab = max(0, zveBasisActive - ruerup)
+        r.ruerupSweetSpot = jsRound(min(maxRuerup, max(0, zveBasisActive - iab - kvVor)))
+        let remBeforeIab = max(0, zveBasisActive - kvVor - ruerup)
         r.iabSweetInvest = jsRound(remBeforeIab * 2)
         r.iabSweetAbzug = remBeforeIab
 
         // Sprinter simulation (independent of toggle)
         let ruhensSim = min(dynRuhensSim, max(0, 12 - salMonthsSpr))
         let graceSim = (i.preExitGkvPflicht && ruhensSim > 0) ? 1 : 0
-        let gkvTurboSim = Double(max(0, ruhensSim - graceSim)) * gkvHoechst
+        let gkvTurboSim = Double(max(0, ruhensSim - graceSim)) * kvRuhensMonat
         let zveBasisTurboSim = TaxMath.employmentZve(bgTurbo, zb: zb, kinder: kinder) - gkvTurboSim + partnerZve
-        let zveAfterAllTurboSim = zveBasisTurboSim - iab - ruerup
+        let zveAfterAllTurboSim = zveBasisTurboSim - iab - ruerup - kvVor
 
         let taxSalNoTurbo = tc.withholding(TaxMath.employmentZve(bgNoTurbo, zb: zb, kinder: kinder) + partnerZve).total
         let taxSalTurbo = tc.withholding(TaxMath.employmentZve(bgTurbo, zb: zb, kinder: kinder) + partnerZve).total
@@ -320,9 +334,11 @@ enum Calculator {
         let combinedOptSavings = max(0, T1 - T3)
         let standaloneRuerup = max(0, T1 - tc.annual(zveBasisActive - ruerup, fuenftel: true, abf: barTaxable).total)
         let standaloneIab = max(0, T1 - tc.annual(zveBasisActive - iab, fuenftel: true, abf: barTaxable).total)
-        let standaloneSum = standaloneRuerup + standaloneIab
+        let standaloneKv = max(0, T1 - tc.annual(zveBasisActive - kvVor, fuenftel: true, abf: barTaxable).total)
+        let standaloneSum = standaloneRuerup + standaloneIab + standaloneKv
         let ruerupErsparnis = standaloneSum > 0 ? combinedOptSavings * (standaloneRuerup / standaloneSum) : 0
         let iabErsparnis = standaloneSum > 0 ? combinedOptSavings * (standaloneIab / standaloneSum) : 0
+        let kvErsparnis = standaloneSum > 0 ? combinedOptSavings * (standaloneKv / standaloneSum) : 0
 
         let baseAfterAll = tc.annual(zveAfterAll, fuenftel: false, abf: 0)
         let finalAbfTax = max(0, T3 - baseAfterAll.total)
@@ -334,20 +350,21 @@ enum Calculator {
         r.drvSaving = OptSaving(amount: drvRaw, savings: drvTotalErsparnis)
         r.ruerupSaving = OptSaving(amount: ruerup, savings: ruerupErsparnis)
         r.iabSaving = OptSaving(amount: iabInvest, savings: iabErsparnis)
+        r.kvSaving = OptSaving(amount: kvVor, savings: kvErsparnis)
 
         if i.splitting {
-            let userZve = TaxMath.employmentZve(bg, zb: zb, kinder: kinder) - gkvPenalty2027 - iab - ruerup
+            let userZve = TaxMath.employmentZve(bg, zb: zb, kinder: kinder) - gkvPenalty2027 - iab - ruerup - kvVor
             let maxPartner = TaxMath.maxPartnerGrossForSplitting(userZve: userZve, taxableAbf: barTaxable,
                                                                  kinder: kinder, zb: zb, kist: i.kirchensteuer)
             // Single assessment comparison: Rürup is split half/half between the partners.
-            let userZveHalf = TaxMath.employmentZve(bg, zb: zb, kinder: kinder) - gkvPenalty2027 - iab - ruerup / 2
+            let userZveHalf = TaxMath.employmentZve(bg, zb: zb, kinder: kinder) - gkvPenalty2027 - iab - ruerup / 2 - kvVor
             let vSingle = tcSingle.annual(userZveHalf, fuenftel: true, abf: barTaxable).total
                 + tcSingle.annual(TaxMath.employmentZve(pGehalt, zb: zb, kinder: kinder) - ruerup / 2,
                                   fuenftel: false, abf: 0).total
             r.splitting = SplittingInfo(maxPartnerGross: maxPartner, advantage: vSingle - T3)
         }
 
-        let liq27 = netVoll + netGehaltBase - ruerup - iabInvest - gkvPenalty2027
+        let liq27 = netVoll + netGehaltBase - ruerup - iabInvest - gkvPenalty2027 - kvVor
         let liq28 = liq27 + erst
 
         r.netVoll = netVoll
@@ -367,15 +384,16 @@ enum Calculator {
         r.kistFinal = kistFinal
         r.netGehaltBase = netGehaltBase
         r.drvFuenftelRefund2028 = drvFuenftelRefund
-        r.baseFuenftelRefund = erst - drvFuenftelRefund - ruerupErsparnis - iabErsparnis
+        r.baseFuenftelRefund = erst - drvFuenftelRefund - ruerupErsparnis - iabErsparnis - kvErsparnis
 
-        let ctx = SimCtx(altesMonatsgehalt: alt, preMonths: preMonths, fristMonate: frist, abfNoTurbo: abfNoTurbo,
+        var ctx = SimCtx(altesMonatsgehalt: alt, preMonths: preMonths, fristMonate: frist, abfNoTurbo: abfNoTurbo,
                          turboFaktor: turboFaktor, agZveBasis: agZve, spl: spl, pGehalt: pGehalt,
                          partnerZveBasis: partnerZve, zb: zb, kinder: kinder, kist: i.kirchensteuer,
                          ruhensAnteil: anteil, bav: bav, drvRaw: drvRaw,
                          drvTaxFree: drvTaxFree, ruerup: ruerup, iab: iab, iabInvest: iabInvest,
-                         gkvHoechstsatzMonat: gkvHoechst, gkvMinMonat: gkvMin, alg1Monat: alg1Monat,
+                         gkvHoechstsatzMonat: kvRuhensMonat, gkvMinMonat: gkvMin, alg1Monat: alg1Monat,
                          preExitGkvPflicht: i.preExitGkvPflicht)
+        ctx.kvVor = kvVor
         r.ctx = ctx
 
         if pro && i.runwayEnabled {

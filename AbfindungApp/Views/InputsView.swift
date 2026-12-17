@@ -107,21 +107,28 @@ struct InputsView: View {
                 }.pickerStyle(.segmented)
             }
 
-            HStack(alignment: .top, spacing: 10) {
-                VStack(alignment: .leading, spacing: 4) {
-                    FieldLabel(title: tr("Tarif"), info: Info.tarif)
-                    Picker(tr("Tarif"), selection: m.inputs.splitting) {
-                        Text(tr("Grundtarif")).tag(false)
-                        Text(tr("Splitting")).tag(true)
-                    }.pickerStyle(.segmented)
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    FieldLabel(title: tr("Versicherung vor Austritt"), info: Info.gkv)
-                    Picker("Status", selection: m.inputs.preExitGkvPflicht) {
-                        Text(tr("Pflicht")).tag(true)
-                        Text(tr("Freiwillig")).tag(false)
-                    }.pickerStyle(.segmented)
-                }
+            VStack(alignment: .leading, spacing: 4) {
+                FieldLabel(title: tr("Tarif"), info: Info.tarif)
+                Picker(tr("Tarif"), selection: m.inputs.splitting) {
+                    Text(tr("Grundtarif")).tag(false)
+                    Text(tr("Splitting")).tag(true)
+                }.pickerStyle(.segmented)
+            }
+
+            VStack(alignment: .leading, spacing: 4) {
+                FieldLabel(title: tr("Krankenversicherung vor Austritt"), info: Info.kvTyp)
+                Picker("KV", selection: m.inputs.kvTyp) {
+                    Text(tr("GKV Pflicht")).tag(KvTyp.pflicht)
+                    Text(tr("GKV freiwillig")).tag(KvTyp.freiwillig)
+                    Text(tr("PKV")).tag(KvTyp.pkv)
+                }.pickerStyle(.segmented)
+            }
+            if model.inputs.kvTyp != .pflicht {
+                AmountSlider(title: tr("KV/PV-Beitrag Basisabsicherung (€/Mo)"), value: m.inputs.kvBeitragMonat,
+                             range: 50...1_500, step: 10, suffix: "€/Mo", info: Info.kvBeitrag,
+                             hint: model.inputs.kvTyp == .pkv
+                                 ? tr("Für PKV der Beitrag zur Basisabsicherung laut Beitragsbescheinigung. Er gilt auch als Monatskosten in der Ruhenszeit.")
+                                 : tr("Eigener Beitrag zur Kranken- und Pflegeversicherung als freiwilliges Mitglied."))
             }
 
             if model.inputs.splitting {

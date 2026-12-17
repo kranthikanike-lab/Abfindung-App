@@ -65,7 +65,7 @@ enum Crossover {
                                 - (ctx.spl == 2 ? min(ctx.pGehalt, Const.bbgRV) * 0.186 : 0))
         var effRuerup = min(ctx.ruerup, maxRuerupScen)
         let baseZveBeforeRuerup = TaxMath.employmentZve(gross2027, zb: ctx.zb, kinder: ctx.kinder)
-            - Double(payableRuhens2027) * ctx.gkvHoechstsatzMonat - ctx.iab + ctx.partnerZveBasis
+            - Double(payableRuhens2027) * ctx.gkvHoechstsatzMonat - ctx.iab - ctx.kvVor + ctx.partnerZveBasis
         if i.runwayCapRuerupSweetSpot { effRuerup = min(effRuerup, max(0, baseZveBeforeRuerup)) }
 
         let zve2027 = baseZveBeforeRuerup - effRuerup
@@ -96,7 +96,7 @@ enum Crossover {
 
         for m in 0..<maxM {
             if !payoutDone && m == payoutM {
-                advantage += sofortNettoAbf - effRuerup - upfrontSpend
+                advantage += sofortNettoAbf - effRuerup - upfrontSpend - ctx.kvVor
                 payoutDone = true
             }
             if !ref28Done && m == oct2028Idx {
@@ -141,7 +141,7 @@ enum Crossover {
         }
 
         if jobStartM <= exitM {
-            cushionAtJobStart = (sofortNettoAbf - effRuerup - upfrontSpend) + faRefundOct2028
+            cushionAtJobStart = (sofortNettoAbf - effRuerup - upfrontSpend - ctx.kvVor) + faRefundOct2028
         }
 
         let beInJob = breakeven.map { max(0, $0 - jobStartM) }

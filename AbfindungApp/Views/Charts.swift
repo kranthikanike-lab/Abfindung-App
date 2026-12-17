@@ -151,7 +151,8 @@ struct ErstattungChart: View {
             Bar(name: tr("Fünftel-Basis"), value: r.baseFuenftelRefund, color: Theme.blue),
             Bar(name: "DRV (50% Fünftel)", value: r.drvFuenftelRefund2028, color: Theme.cyan),
             Bar(name: "Rürup", value: r.ruerupSaving.savings, color: Theme.success),
-            Bar(name: "PV-IAB", value: r.iabSaving.savings, color: Theme.purple)
+            Bar(name: "PV-IAB", value: r.iabSaving.savings, color: Theme.purple),
+            Bar(name: "KV/PV", value: r.kvSaving.savings, color: Theme.orange)
         ]
         return all.filter { $0.value != 0 || $0.name == tr("Fünftel-Basis") }
     }

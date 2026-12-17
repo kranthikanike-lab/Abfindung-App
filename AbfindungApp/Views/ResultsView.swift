@@ -22,7 +22,7 @@ struct ResultsView: View {
 
                 Card(title: tr("1. AG-Abrechnung (Sofort 2027)")) { AgChart(r: r) }
                 Card(title: tr("2. Finanzamt-Endabrechnung (2028)")) { FaChart(r: r) }
-                if r.bav > 0 || r.drvRaw > 0 || r.ruerup > 0 || r.iabInvest > 0 {
+                if r.bav > 0 || r.drvRaw > 0 || r.ruerup > 0 || r.iabInvest > 0 || r.kvVor > 0 {
                     Card(title: tr("3. Zusammensetzung FA-Erstattung (Okt. 2028)")) { ErstattungChart(r: r) }
                 }
 
@@ -51,7 +51,7 @@ struct ResultsView: View {
 
                 ResultTable(title: tr("🏛️ Tabelle 2: Einkommensteuererklärung & Fünftelregelung (Finanzamt 2028)"),
                             summary: tr("Optimal-Netto: \(Fmt.eur(r.netFf))"), summaryColor: Theme.success) {
-                    TableRow(label: tr("Zu versteuerndes Einkommen Basis (zvE_Basis)"), value: Fmt.eur(r.zveAfterAll), note: tr("Nach AN-Pauschbetrag, GKV, Rürup & IAB"))
+                    TableRow(label: tr("Zu versteuerndes Einkommen Basis (zvE_Basis)"), value: Fmt.eur(r.zveAfterAll), note: tr("Nach AN-Pauschbetrag, KV, Rürup, IAB & Vorauszahlung"))
                     TableRow(label: tr("Steuerpflichtige Abfindung (inkl. 50% DRV V0210)"), value: Fmt.eur(r.barBruttoTaxable), note: tr("Bemessung § 34 Abs. 1 EStG"))
                     TableRow(label: tr("Endgültige Steuer auf Abfindung (\(Fmt.pct(r.rateFinal)))"), value: "– " + Fmt.eur(r.finalAbfTax),
                              note: tr("Nach Fünftelregelung & R 34.2 EStR"), color: Theme.danger)
@@ -71,6 +71,9 @@ struct ResultsView: View {
                     TableRow(label: tr("+ Netto-Gehalt 2027 (nach Steuern & SV)"), value: "+ " + Fmt.eur(r.netGehaltBase), note: tr("Reguläres Gehalt 2027"))
                     if r.ruerup > 0 {
                         TableRow(label: tr("− Eigene Rürup-Einzahlung"), value: "– " + Fmt.eur(r.ruerup), note: tr("Cash-Abfluss 2027 (im Altersvorsorge-Topf gebunden)"))
+                    }
+                    if r.kvVor > 0 {
+                        TableRow(label: tr("− KV/PV-Vorauszahlung"), value: "– " + Fmt.eur(r.kvVor), note: tr("Cash-Abfluss 2027 (deckt Beiträge der Folgejahre)"))
                     }
                     if r.iabInvest > 0 {
                         TableRow(label: tr("− PV-IAB Investitions-Abfluss (100% Kaufpreis)"), value: "– " + Fmt.eur(r.iabInvest), note: tr("Hinweis: IAB selbst kostet 2027 0 € Cash (Kauf erst bis 2030)"))

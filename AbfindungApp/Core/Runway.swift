@@ -89,7 +89,7 @@ enum Runway {
                                 - (ctx.spl == 2 ? min(ctx.pGehalt, Const.bbgRV) * 0.186 : 0))
         var effRuerup = min(ctx.ruerup, maxRuerupScen)
         let baseZveBeforeRuerup = TaxMath.employmentZve(grossSal2027, zb: ctx.zb, kinder: ctx.kinder)
-            - Double(payableRuhens2027) * ctx.gkvHoechstsatzMonat - ctx.iab + ctx.partnerZveBasis
+            - Double(payableRuhens2027) * ctx.gkvHoechstsatzMonat - ctx.iab - ctx.kvVor + ctx.partnerZveBasis
         if i.runwayCapRuerupSweetSpot {
             effRuerup = min(effRuerup, max(0, baseZveBeforeRuerup))
         }
@@ -132,7 +132,7 @@ enum Runway {
 
         for m in 0..<maxM {
             if !payoutDone && m == payoutM {
-                cash += sofortNettoAbf - effRuerup - upfrontSpend
+                cash += sofortNettoAbf - effRuerup - upfrontSpend - ctx.kvVor
                 payoutDone = true
             }
             if !ref28Done && m == oct2028Idx {

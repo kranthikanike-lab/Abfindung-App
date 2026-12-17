@@ -6,14 +6,12 @@ struct OptimizationView: View {
     @State private var showDrv = false
 
     var body: some View {
-        Group {
-            if model.isPro { content } else { ProLockedView(feature: .taxOptimization) }
-        }
+        content
         .navigationTitle(tr("Steuer-Optimierung"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { AppToolbar(tab: .optimization) }
         .themedBars()
-        .safeAreaInset(edge: .bottom) { if model.isPro { StickyKPIBar() } }
+        .safeAreaInset(edge: .bottom) { StickyKPIBar() }
         .sheet(isPresented: $showDrv) { DrvDeficitSheet() }
     }
 
@@ -22,7 +20,15 @@ struct OptimizationView: View {
         let r = model.results
         return ScrollView {
             VStack(spacing: 10) {
-                optimizationCard(m: $m, r: r)
+                kvCard(m: $m, r: r)
+                if model.isPro {
+                    optimizationCard(m: $m, r: r)
+                } else if Entitlements.showProTabs {
+                    ProLockedCard(feature: .taxOptimization)
+                    Card(title: tr("Beispiel")) {
+                        Text(Feature.taxOptimization.example).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
             }
             .padding(.horizontal, Theme.pageMargin)
             .padding(.vertical, 12)
@@ -30,6 +36,31 @@ struct OptimizationView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Theme.pageBackground)
+    }
+
+    /// Free lever (Basic): prepaid health insurance contributions.
+    @ViewBuilder
+    private func kvCard(m: Bindable<AppModel>, r: Results) -> some View {
+        Card(title: tr("🩺 KV/PV-Vorauszahlung (§ 10 EStG)")) {
+            if model.inputs.kvTyp == .pflicht {
+                Text(tr("Für Pflichtversicherte nicht möglich. Bei freiwilliger GKV oder PKV können Beiträge für Folgejahre schon 2027 gezahlt und abgesetzt werden."))
+                    .font(.footnote).foregroundStyle(.secondary)
+                Button { model.selectedTab = .inputs } label: {
+                    Label(tr("Versicherungsart in „Eingaben“ ändern"), systemImage: "slider.horizontal.3")
+                }
+                .font(.subheadline.weight(.semibold))
+            } else {
+                StepperField(title: tr("Im Voraus gezahlte Jahre"), value: m.inputs.kvVorauszahlungJahre.asDouble,
+                             range: 0...2, step: 1, info: Info.kvVorauszahlung,
+                             display: { v in v == 0 ? tr("Keine") : tr("\(Int(v)) Jahr(e)") })
+                InfoRow(title: tr("Vorauszahlung 2027"), value: Fmt.eur(r.kvVor),
+                        hint: tr("Beitrag \(Fmt.eur(model.inputs.kvBeitragMonat))/Mo × 12 × Jahre. Das Geld fließt 2027 ab."))
+                if r.kvVor > 0 {
+                    InfoRow(title: tr("Steuer-Ersparnis (Erstattung Okt. 2028)"), value: Fmt.eur(r.kvSaving.savings),
+                            hint: tr("Verschiebung: In den Folgejahren fehlt der Abzug. Vorteil nur durch den höheren Steuersatz 2027."))
+                }
+            }
+        }
     }
 
     @ViewBuilder
